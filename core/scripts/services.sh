@@ -34,7 +34,7 @@ lar_env_value() {
 
 lar_known_service() {
   case "$1" in
-    proxy|apache|nginx|php|mysql57|mysql8|mariadb1011|mariadb101|elasticsearch|minio|redis|mailpit)
+    proxy|apache|nginx|php|mysql57|mysql8|mariadb1011|mariadb118|elasticsearch|minio|redis|mailpit)
       return 0
       ;;
     php56|php70|php74|php80|php81|php82|php85)
@@ -49,7 +49,7 @@ lar_known_service() {
 
 lar_unknown_service() {
   printf '%s\n' "Unknown service: $1" >&2
-  printf '%s\n' "Services: proxy, apache, nginx, php, mysql57, mysql8, mariadb1011, mariadb101, elasticsearch, minio, redis, mailpit" >&2
+  printf '%s\n' "Services: proxy, apache, nginx, php, mysql57, mysql8, mariadb1011, mariadb118, elasticsearch, minio, redis, mailpit" >&2
   exit 2
 }
 
@@ -62,7 +62,7 @@ lar_service_enabled() {
     mysql57) [ "$LAR_SERVICE_MYSQL57" = true ] ;;
     mysql8) [ "$LAR_SERVICE_MYSQL8" = true ] ;;
     mariadb1011) [ "$LAR_SERVICE_MARIADB1011" = true ] ;;
-    mariadb101) [ "$LAR_SERVICE_MARIADB101" = true ] ;;
+    mariadb118) [ "$LAR_SERVICE_MARIADB118" = true ] ;;
     elasticsearch) [ "$LAR_SERVICE_ELASTICSEARCH" = true ] ;;
     minio) [ "$LAR_SERVICE_MINIO" = true ] ;;
     redis) [ "$LAR_SERVICE_REDIS" = true ] ;;
@@ -86,7 +86,7 @@ lar_prepare_runtime() {
   LAR_BIND_MYSQL57_IP=$(lar_bind_ip "$LAR_BIND_MYSQL57")
   LAR_BIND_MYSQL8_IP=$(lar_bind_ip "$LAR_BIND_MYSQL8")
   LAR_BIND_MARIADB1011_IP=$(lar_bind_ip "$LAR_BIND_MARIADB1011")
-  LAR_BIND_MARIADB101_IP=$(lar_bind_ip "$LAR_BIND_MARIADB101")
+  LAR_BIND_MARIADB118_IP=$(lar_bind_ip "$LAR_BIND_MARIADB118")
   LAR_BIND_ELASTICSEARCH_IP=$(lar_bind_ip "$LAR_BIND_ELASTICSEARCH")
   LAR_BIND_MINIO_IP=$(lar_bind_ip "$LAR_BIND_MINIO")
   LAR_BIND_REDIS_IP=$(lar_bind_ip "$LAR_BIND_REDIS")
@@ -97,7 +97,7 @@ lar_prepare_runtime() {
   export LAR_BIND_MYSQL57_IP LAR_PORT_MYSQL57
   export LAR_BIND_MYSQL8_IP LAR_PORT_MYSQL8
   export LAR_BIND_MARIADB1011_IP LAR_PORT_MARIADB1011
-  export LAR_BIND_MARIADB101_IP LAR_PORT_MARIADB101
+  export LAR_BIND_MARIADB118_IP LAR_PORT_MARIADB118
   export LAR_BIND_ELASTICSEARCH_IP LAR_PORT_ELASTICSEARCH LAR_PORT_ELASTICSEARCH_TRANSPORT
   export LAR_BIND_MINIO_IP LAR_PORT_MINIO LAR_PORT_MINIO_CONSOLE
   export LAR_BIND_REDIS_IP LAR_PORT_REDIS
@@ -115,7 +115,7 @@ lar_prepare_runtime() {
   fi
   lar_env_ensure MYSQL8_ROOT_PASSWORD toor
   lar_env_ensure MARIADB1011_ROOT_PASSWORD toor
-  lar_env_ensure MARIADB101_ROOT_PASSWORD toor
+  lar_env_ensure MARIADB118_ROOT_PASSWORD toor
   lar_env_ensure MINIO_ROOT_USER minioadmin
   lar_env_ensure MINIO_ROOT_PASSWORD minioadmin
   if [ "$LAR_SERVICE_MINIO" = true ]; then
@@ -238,8 +238,8 @@ lar_default_services() {
   if [ "$LAR_SERVICE_MARIADB1011" = true ]; then
     LAR_SERVICE_LIST="$LAR_SERVICE_LIST mariadb1011"
   fi
-  if [ "$LAR_SERVICE_MARIADB101" = true ]; then
-    LAR_SERVICE_LIST="$LAR_SERVICE_LIST mariadb101"
+  if [ "$LAR_SERVICE_MARIADB118" = true ]; then
+    LAR_SERVICE_LIST="$LAR_SERVICE_LIST mariadb118"
   fi
   if [ "$LAR_SERVICE_ELASTICSEARCH" = true ]; then
     LAR_SERVICE_LIST="$LAR_SERVICE_LIST elasticsearch"
@@ -280,7 +280,7 @@ lar_check_one_service() {
     mysql57) lar_warn_bind mysql57 "$LAR_BIND_MYSQL57" ;;
     mysql8) lar_warn_bind mysql8 "$LAR_BIND_MYSQL8" ;;
     mariadb1011) lar_warn_bind mariadb1011 "$LAR_BIND_MARIADB1011" ;;
-    mariadb101) lar_warn_bind mariadb101 "$LAR_BIND_MARIADB101" ;;
+    mariadb118) lar_warn_bind mariadb118 "$LAR_BIND_MARIADB118" ;;
     elasticsearch) lar_warn_bind elasticsearch "$LAR_BIND_ELASTICSEARCH" ;;
     minio) lar_warn_bind minio "$LAR_BIND_MINIO" ;;
     redis) lar_warn_bind redis "$LAR_BIND_REDIS" ;;
@@ -388,7 +388,7 @@ lar_up() {
       mysql57) lar_warn_bind mysql57 "$LAR_BIND_MYSQL57" ;;
       mysql8) lar_warn_bind mysql8 "$LAR_BIND_MYSQL8" ;;
       mariadb1011) lar_warn_bind mariadb1011 "$LAR_BIND_MARIADB1011" ;;
-      mariadb101) lar_warn_bind mariadb101 "$LAR_BIND_MARIADB101" ;;
+      mariadb118) lar_warn_bind mariadb118 "$LAR_BIND_MARIADB118" ;;
       elasticsearch) lar_warn_bind elasticsearch "$LAR_BIND_ELASTICSEARCH" ;;
       minio) lar_warn_bind minio "$LAR_BIND_MINIO" ;;
       redis) lar_warn_bind redis "$LAR_BIND_REDIS" ;;

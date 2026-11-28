@@ -20,7 +20,7 @@ ports:
   mysql57: 3306
   mysql8: 3307
   mariadb1011: 3309
-  mariadb101: 33066
+  mariadb118: 33066
   elasticsearch: 9200
   elasticsearch_transport: 9300
   minio: 9000
@@ -37,7 +37,7 @@ services:
   mysql57: true
   mysql8: true
   mariadb1011: true
-  mariadb101: true
+  mariadb118: true
   elasticsearch: true
   minio: true
   redis: true
@@ -49,7 +49,7 @@ binds:
   mysql57: local
   mysql8: local
   mariadb1011: local
-  mariadb101: local
+  mariadb118: local
   elasticsearch: local
   minio: local
   redis: local

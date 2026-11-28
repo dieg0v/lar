@@ -85,18 +85,18 @@ services:
     networks:
       - lar
 
-  mariadb101:
+  mariadb118:
     image: mariadb:11.8.6
     platform: linux/amd64
-    container_name: lar-mariadb101
+    container_name: lar-mariadb118
     environment:
       TZ: ${LAR_TIMEZONE}
-      MARIADB_ROOT_PASSWORD: ${MARIADB101_ROOT_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB118_ROOT_PASSWORD}
     ports:
-      - "${LAR_BIND_MARIADB101_IP}:${LAR_PORT_MARIADB101}:3306"
+      - "${LAR_BIND_MARIADB118_IP}:${LAR_PORT_MARIADB118}:3306"
     volumes:
-      - ../data/mariadb101:/var/lib/mysql
-      - ../data/config/mariadb101/mariadb.cnf:/etc/mysql/conf.d/zz-lar.cnf:ro
+      - ../data/mariadb118:/var/lib/mysql
+      - ../data/config/mariadb118/mariadb.cnf:/etc/mysql/conf.d/zz-lar.cnf:ro
     networks:
       - lar
 

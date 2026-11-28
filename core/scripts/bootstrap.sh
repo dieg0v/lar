@@ -32,7 +32,7 @@ lar_init_dirs() {
     mysql57 \
     mysql8 \
     mariadb1011 \
-    mariadb101 \
+    mariadb118 \
     elasticsearch \
     minio \
     redis \
@@ -106,7 +106,7 @@ lar_init_env() {
 MYSQL57_ROOT_PASSWORD=toor
 MYSQL8_ROOT_PASSWORD=toor
 MARIADB1011_ROOT_PASSWORD=toor
-MARIADB101_ROOT_PASSWORD=toor
+MARIADB118_ROOT_PASSWORD=toor
 MINIO_ROOT_USER=minioadmin
 MINIO_ROOT_PASSWORD=minioadmin
 EOF
@@ -161,8 +161,8 @@ lar_copy_if_empty() {
 
 lar_ensure_service_configs() {
   root=$1
-  for dir in mysql8 mariadb1011 mariadb101 elasticsearch minio \
-    config/mysql8 config/mariadb1011 config/mariadb101
+  for dir in mysql8 mariadb1011 mariadb118 elasticsearch minio \
+    config/mysql8 config/mariadb1011 config/mariadb118
   do
     mkdir -p "$root/data/$dir"
     if [ ! -e "$root/data/$dir/.gitkeep" ]; then
@@ -190,9 +190,9 @@ lar_ensure_service_configs() {
     "$root/core/mariadb1011/mariadb.cnf" \
     "data/config/mariadb1011/mariadb.cnf"
   lar_copy_if_empty \
-    "$root/data/config/mariadb101/mariadb.cnf" \
-    "$root/core/mariadb101/mariadb.cnf" \
-    "data/config/mariadb101/mariadb.cnf"
+    "$root/data/config/mariadb118/mariadb.cnf" \
+    "$root/core/mariadb118/mariadb.cnf" \
+    "data/config/mariadb118/mariadb.cnf"
   lar_copy_if_empty \
     "$root/data/config/mailpit.env" \
     "$root/core/mailpit/mailpit.env" \

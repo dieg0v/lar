@@ -28,7 +28,7 @@ flowchart LR
 
 One front nginx looks at the domain and sends the request to Apache or to that site's nginx. If the site has PHP, that server calls the FPM of the version the site asked for. If it does not, it just serves HTML.
 
-All of PHP, from 5.6 to 8.6, lives in one machine. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb101`), Elasticsearch, MinIO, Redis, and Mailpit. `mariadb101` keeps that name, so the data folder and the hostname inside Docker stay the same. Your config and data stay in `data/` when you stop or update.
+All of PHP, from 5.6 to 8.6, lives in one machine. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb118`), Elasticsearch, MinIO, Redis, and Mailpit. Your config and data stay in `data/` when you stop or update.
 
 The PHP machine also has a few extra binaries I usually use. The set is opinionated: the ones I want in `lar shell`, so I do not install them on the Mac.
 
@@ -50,7 +50,7 @@ The PHP machine also has a few extra binaries I usually use. The set is opiniona
 | `lar update` | Looks for PHP, Chrome, and tool patches, and asks before applying them |
 | `lar help` | Shows the help |
 
-`up`, `down`, `restart`, and `logs` take one service: `proxy`, `apache`, `nginx`, `php`, `mysql57`, `mysql8`, `mariadb1011`, `mariadb101`, `elasticsearch`, `minio`, `redis`, `mailpit`. `mariadb1011` is MariaDB 10.11. `mariadb101` is MariaDB 11.8.
+`up`, `down`, `restart`, and `logs` take one service: `proxy`, `apache`, `nginx`, `php`, `mysql57`, `mysql8`, `mariadb1011`, `mariadb118`, `elasticsearch`, `minio`, `redis`, `mailpit`. `mariadb1011` is MariaDB 10.11. `mariadb118` is MariaDB 11.8.
 
 ## A new site
 
