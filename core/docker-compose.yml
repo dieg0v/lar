@@ -169,11 +169,18 @@ services:
     environment:
       TZ: ${LAR_TIMEZONE}
       MYSQL57_ROOT_PASSWORD: ${MYSQL57_ROOT_PASSWORD}
+      LAR_PORT_MYSQL57: ${LAR_PORT_MYSQL57:-3306}
+      LAR_PORT_MYSQL8: ${LAR_PORT_MYSQL8:-3307}
+      LAR_PORT_MARIADB1011: ${LAR_PORT_MARIADB1011:-3309}
+      LAR_PORT_MARIADB118: ${LAR_PORT_MARIADB118:-33066}
+      LAR_PORT_REDIS: ${LAR_PORT_REDIS:-6379}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    entrypoint: ["/bin/sh", "-c", "python3 /usr/local/lar/mysql-localhost.py & exec /usr/local/bin/lar-php"]
     volumes:
       - ../data/logs/php:/var/log/php
       - ../data/config/php:/usr/local/lar/php-config:ro
+      - ./php/mysql-localhost.py:/usr/local/lar/mysql-localhost.py:ro
     networks:
       - lar
 
