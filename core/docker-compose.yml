@@ -185,6 +185,7 @@ services:
       LAR_PORT_MARIADB118: ${LAR_PORT_MARIADB118:-33066}
       LAR_PORT_REDIS: ${LAR_PORT_REDIS:-6379}
       LAR_PORT_MEMCACHED: ${LAR_PORT_MEMCACHED:-11211}
+      LAR_PORT_MINIO: ${LAR_PORT_MINIO:-9000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     entrypoint: ["/bin/sh", "-c", "python3 /usr/local/lar/mysql-localhost.py & exec /usr/local/bin/lar-php"]
