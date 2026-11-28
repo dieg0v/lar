@@ -17,8 +17,9 @@ RUN apt-get update \
          for mod in cli fpm mysql mbstring curl xml zip gd intl bcmath xdebug; do \
            pkgs="$pkgs php${version}-${mod}"; \
          done; \
+         # 8.5 and later include OPcache. There is no separate package.
          case "$version" in \
-           8.5) ;; \
+           8.5|8.6) ;; \
            *) pkgs="$pkgs php${version}-opcache" ;; \
          esac; \
          case "$version" in 5.6|7.*) pkgs="$pkgs php${version}-json" ;; esac; \

@@ -28,7 +28,7 @@ flowchart LR
 
 One front nginx looks at the domain and sends the request to Apache or to that site's nginx. If the site has PHP, that server calls the FPM of the version the site asked for. If it does not, it just serves HTML.
 
-All of PHP, from 5.6 to 8.5, lives in one machine. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb101`), Elasticsearch, MinIO, Redis, and Mailpit. `mariadb101` keeps that name, so the data folder and the hostname inside Docker stay the same. Your config and data stay in `data/` when you stop or update.
+All of PHP, from 5.6 to 8.6, lives in one machine. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb101`), Elasticsearch, MinIO, Redis, and Mailpit. `mariadb101` keeps that name, so the data folder and the hostname inside Docker stay the same. Your config and data stay in `data/` when you stop or update.
 
 The PHP machine also has a few extra binaries I usually use. The set is opinionated: the ones I want in `lar shell`, so I do not install them on the Mac.
 
@@ -78,7 +78,7 @@ sites:
 | `alias` | More domains for the same site, one per line under `alias:` |
 | `path` | The project folder, an absolute path. `lar shell` opens here |
 | `public_path` | What Apache or nginx serve. Absolute, or relative to `path`, like `public`. Skip it and the whole `path` is served |
-| `php` | `"5.6"` through `"8.5"`. Skip it and the site is static HTML |
+| `php` | `"5.6"` through `"8.6"`. Skip it and the site is static HTML |
 | `server` | `apache` or `nginx`. Skip it and you get Apache |
 | `node` | Node for that shell, like `"20"` or `"14.15.0"`. The machine has 14.15.0, 19.1.0, 20.0.0, and 22.21.1 |
 | `https` | `true` makes a self-signed cert for the domain and its aliases, and serves it on 443 |
