@@ -50,7 +50,7 @@ The PHP machine also has a few extra binaries I usually use. The set is opiniona
 | `lar update` | Looks for PHP, Chrome, and tool patches, and asks before applying them |
 | `lar help` | Shows the help |
 
-`up`, `down`, `restart`, and `logs` take one service: `proxy`, `apache`, `nginx`, `php`, `mysql57`, `mysql8`, `mariadb1011`, `mariadb118`, `elasticsearch`, `minio`, `redis`, `mailpit`. `mariadb1011` is MariaDB 10.11. `mariadb118` is MariaDB 11.8.
+`up`, `down`, `restart`, and `logs` take one service: `proxy`, `apache`, `nginx`, `php`, `mysql57`, `mysql8`, `mariadb1011`, `mariadb118`, `elasticsearch`, `minio`, `redis`, `memcached`, `mailpit`. `mariadb1011` is MariaDB 10.11. `mariadb118` is MariaDB 11.8.
 
 ## A new site
 

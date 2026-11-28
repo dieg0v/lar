@@ -57,7 +57,7 @@ Commands:
   update               Looks for PHP, Chrome, and tool patches, and asks before applying them
   help                 Shows this help
 
-Services: proxy, apache, nginx, php, mysql57, mysql8, mariadb1011, mariadb118, elasticsearch, minio, redis, mailpit
+Services: proxy, apache, nginx, php, mysql57, mysql8, mariadb1011, mariadb118, elasticsearch, minio, redis, memcached, mailpit
 
 ./lar.sh up starts the nginx on port 80, Apache, nginx, the PHP machine, MySQL 5.7, MySQL 8, MariaDB 10.11, MariaDB 11.8, Elasticsearch, MinIO, Redis, and Mailpit.
 ./lar.sh shell site1 opens zsh at site1's path. lar -s site1 is the same. lar list picks the site with the arrows and enter. If the site has php, that version is set. If it has node, it runs nvm use. With no name it opens web's home. sudo su switches to root.

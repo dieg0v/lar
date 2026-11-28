@@ -34,7 +34,7 @@ lar_env_value() {
 
 lar_known_service() {
   case "$1" in
-    proxy|apache|nginx|php|mysql57|mysql8|mariadb1011|mariadb118|elasticsearch|minio|redis|mailpit)
+    proxy|apache|nginx|php|mysql57|mysql8|mariadb1011|mariadb118|elasticsearch|minio|redis|memcached|mailpit)
       return 0
       ;;
     php56|php70|php74|php80|php81|php82|php85)
@@ -49,7 +49,7 @@ lar_known_service() {
 
 lar_unknown_service() {
   printf '%s\n' "Unknown service: $1" >&2
-  printf '%s\n' "Services: proxy, apache, nginx, php, mysql57, mysql8, mariadb1011, mariadb118, elasticsearch, minio, redis, mailpit" >&2
+  printf '%s\n' "Services: proxy, apache, nginx, php, mysql57, mysql8, mariadb1011, mariadb118, elasticsearch, minio, redis, memcached, mailpit" >&2
   exit 2
 }
 
@@ -66,6 +66,7 @@ lar_service_enabled() {
     elasticsearch) [ "$LAR_SERVICE_ELASTICSEARCH" = true ] ;;
     minio) [ "$LAR_SERVICE_MINIO" = true ] ;;
     redis) [ "$LAR_SERVICE_REDIS" = true ] ;;
+    memcached) [ "$LAR_SERVICE_MEMCACHED" = true ] ;;
     mailpit) [ "$LAR_SERVICE_MAILPIT" = true ] ;;
     *) return 1 ;;
   esac
@@ -90,6 +91,7 @@ lar_prepare_runtime() {
   LAR_BIND_ELASTICSEARCH_IP=$(lar_bind_ip "$LAR_BIND_ELASTICSEARCH")
   LAR_BIND_MINIO_IP=$(lar_bind_ip "$LAR_BIND_MINIO")
   LAR_BIND_REDIS_IP=$(lar_bind_ip "$LAR_BIND_REDIS")
+  LAR_BIND_MEMCACHED_IP=$(lar_bind_ip "$LAR_BIND_MEMCACHED")
   LAR_BIND_MAILPIT_IP=$(lar_bind_ip "$LAR_BIND_MAILPIT")
   export LAR_TIMEZONE
   export LAR_BIND_HTTP_IP LAR_PORT_HTTP
@@ -101,6 +103,7 @@ lar_prepare_runtime() {
   export LAR_BIND_ELASTICSEARCH_IP LAR_PORT_ELASTICSEARCH LAR_PORT_ELASTICSEARCH_TRANSPORT
   export LAR_BIND_MINIO_IP LAR_PORT_MINIO LAR_PORT_MINIO_CONSOLE
   export LAR_BIND_REDIS_IP LAR_PORT_REDIS
+  export LAR_BIND_MEMCACHED_IP LAR_PORT_MEMCACHED
   export LAR_BIND_MAILPIT_IP LAR_PORT_MAILPIT_SMTP LAR_PORT_MAILPIT_WEB
 
   LAR_COMPOSE_OVERRIDE=''
@@ -250,6 +253,9 @@ lar_default_services() {
   if [ "$LAR_SERVICE_REDIS" = true ]; then
     LAR_SERVICE_LIST="$LAR_SERVICE_LIST redis"
   fi
+  if [ "$LAR_SERVICE_MEMCACHED" = true ]; then
+    LAR_SERVICE_LIST="$LAR_SERVICE_LIST memcached"
+  fi
   if [ "$LAR_SERVICE_MAILPIT" = true ]; then
     LAR_SERVICE_LIST="$LAR_SERVICE_LIST mailpit"
   fi
@@ -284,6 +290,7 @@ lar_check_one_service() {
     elasticsearch) lar_warn_bind elasticsearch "$LAR_BIND_ELASTICSEARCH" ;;
     minio) lar_warn_bind minio "$LAR_BIND_MINIO" ;;
     redis) lar_warn_bind redis "$LAR_BIND_REDIS" ;;
+    memcached) lar_warn_bind memcached "$LAR_BIND_MEMCACHED" ;;
     mailpit) lar_warn_bind mailpit "$LAR_BIND_MAILPIT" ;;
   esac
 }
@@ -392,6 +399,7 @@ lar_up() {
       elasticsearch) lar_warn_bind elasticsearch "$LAR_BIND_ELASTICSEARCH" ;;
       minio) lar_warn_bind minio "$LAR_BIND_MINIO" ;;
       redis) lar_warn_bind redis "$LAR_BIND_REDIS" ;;
+      memcached) lar_warn_bind memcached "$LAR_BIND_MEMCACHED" ;;
       mailpit) lar_warn_bind mailpit "$LAR_BIND_MAILPIT" ;;
     esac
   done

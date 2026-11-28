@@ -147,6 +147,16 @@ services:
     networks:
       - lar
 
+  memcached:
+    image: memcached:1.6
+    container_name: lar-memcached
+    environment:
+      TZ: ${LAR_TIMEZONE}
+    ports:
+      - "${LAR_BIND_MEMCACHED_IP}:${LAR_PORT_MEMCACHED}:11211"
+    networks:
+      - lar
+
   mailpit:
     image: axllent/mailpit
     container_name: lar-mailpit
@@ -174,6 +184,7 @@ services:
       LAR_PORT_MARIADB1011: ${LAR_PORT_MARIADB1011:-3309}
       LAR_PORT_MARIADB118: ${LAR_PORT_MARIADB118:-33066}
       LAR_PORT_REDIS: ${LAR_PORT_REDIS:-6379}
+      LAR_PORT_MEMCACHED: ${LAR_PORT_MEMCACHED:-11211}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     entrypoint: ["/bin/sh", "-c", "python3 /usr/local/lar/mysql-localhost.py & exec /usr/local/bin/lar-php"]

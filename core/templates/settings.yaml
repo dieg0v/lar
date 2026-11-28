@@ -26,6 +26,7 @@ ports:
   minio: 9000
   minio_console: 9001
   redis: 6379
+  memcached: 11211
   mailpit_smtp: 1025
   mailpit_web: 8025
 
@@ -41,6 +42,7 @@ services:
   elasticsearch: true
   minio: true
   redis: true
+  memcached: true
   mailpit: true
 
 binds:
@@ -53,4 +55,5 @@ binds:
   elasticsearch: local
   minio: local
   redis: local
+  memcached: local
   mailpit: local
