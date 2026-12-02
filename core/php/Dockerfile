@@ -131,6 +131,18 @@ RUN set -eu \
     && rm -f /tmp/composer-setup.php \
     && php8.4 /usr/local/bin/composer --version
 
+# Rust (rustup) and the Laravel CLI stay in the image under the web home.
+# The shell loads them from .zshrc. They are not installed when the container starts.
+RUN set -eu \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends build-essential pkg-config libssl-dev \
+    && su - web -c 'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path' \
+    && su - web -c '. "$HOME/.cargo/env" && rustc --version && cargo --version && rustup --version' \
+    && su - web -c 'curl -fsSL https://laravel.com/install.sh | LARAVEL_CLI_NO_MODIFY_PATH=1 sh' \
+    && test -x /home/web/.laravel/bin/laravel \
+    && su - web -c 'export PATH="$HOME/.laravel/bin:$PATH" && laravel --version' \
+    && rm -rf /var/lib/apt/lists/*
+
 # qrencode and ping stay in the image. qrencode is /usr/bin/qrencode, version 4.1.1 or newer.
 RUN set -eu \
     && apt-get update \
