@@ -7,7 +7,9 @@
 # php and node are optional. Without php the site is static HTML:
 # no pool is created and ini directives are ignored.
 # If the shell has no php or node, it uses the highest installed version.
-# server is apache or nginx. If omitted, it is apache.
+# server is apache, nginx, or rust. If omitted, it is apache.
+# process is only for server rust: server (default, HTTP app) or dev (laravel dev).
+# A rust site cannot set php, xdebug, or PHP ini keys. LAR starts its process.
 # node is the shell's Node version, for example "20" or "14.15.0".
 # The machine ships 14.15.0, 19.1.0, 20.0.0, and 22.21.1. The highest is the default.
 # alias is optional. Other domains for the same site:
@@ -18,6 +20,6 @@
 # xdebug is only for that site. false turns it off. true is debug and the IDE listens on 9003.
 # coverage measures Codeception coverage. debug,coverage does both.
 # https: true creates a self-signed certificate for the domain and its aliases and publishes it on 443.
-# ./lar.sh up generates the proxy, Apache or nginx, and PHP pool config.
+# ./lar.sh up generates the proxy, Apache or nginx, PHP pool, and Rust process list.
 
 sites:

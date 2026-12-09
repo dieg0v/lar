@@ -29,5 +29,10 @@ while read -r version listen; do
   pids="$pids $!"
 done < /usr/local/lar/versions
 
+if [ -x /usr/local/bin/lar-rust-runner ]; then
+  /usr/local/bin/lar-rust-runner &
+  pids="$pids $!"
+fi
+
 trap 'kill $pids 2>/dev/null || true; wait' TERM INT
 wait

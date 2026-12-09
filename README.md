@@ -21,14 +21,16 @@ flowchart LR
   browser --> proxy["proxy · nginx :80"]
   proxy --> apache
   proxy --> nginx
-  apache --> php["PHP-FPM for that version"]
-  nginx --> php
-  php --> services["MySQL · MariaDB · Redis · Elasticsearch · MinIO · Mailpit"]
+  proxy --> rustApp["Rust app in php container"]
+  apache --> phpFpm["PHP-FPM for that version"]
+  nginx --> phpFpm
+  phpFpm --> services["MySQL · MariaDB · Redis · Elasticsearch · MinIO · Mailpit"]
+  rustApp --> services
 ```
 
-One front nginx looks at the domain and sends the request to Apache or to that site's nginx. If the site has PHP, that server calls the FPM of the version the site asked for. If it does not, it just serves HTML.
+One front nginx looks at the domain and sends the request on. PHP sites go to Apache or to that site's nginx, then to the FPM of the version they asked for. Rust sites skip that middle server: the proxy talks to the app process inside the PHP container. Static HTML sites have no PHP pool.
 
-All of PHP, from 5.6 to 8.6, lives in one machine. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb118`), Elasticsearch, MinIO, Redis, and Mailpit. Your config and data stay in `data/` when you stop or update.
+All of PHP, from 5.6 to 8.6, lives in one machine, with Rust and the Laravel CLI for Rust apps. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb118`), Elasticsearch, MinIO, Redis, Memcached, and Mailpit. Your config and data stay in `data/` when you stop or update.
 
 The PHP machine also has a few extra binaries I usually use. The set is opinionated: the ones I want in `lar shell`, so I do not install them on the Mac.
 
@@ -54,7 +56,7 @@ The PHP machine also has a few extra binaries I usually use. The set is opiniona
 
 ## A new site
 
-Edit `data/config/sites.yaml`, then `lar up`. That rewrites the proxy, Apache or nginx, and the PHP pool. `init` will not overwrite this file once it has content.
+Edit `data/config/sites.yaml`, then `lar up`. That rewrites the proxy, Apache or nginx, the PHP pool, and the Rust process list. `init` will not overwrite this file once it has content.
 
 ```yaml
 sites:
@@ -70,6 +72,13 @@ sites:
     https: true
     xdebug: coverage
     memory_limit: 1536M
+  rust1:
+    domain: rust1.test
+    path: /absolute/path/to/the/rust/project
+    public_path: public
+    server: rust
+    process: server
+    node: "22"
 ```
 
 | Key | What it does |
@@ -78,13 +87,14 @@ sites:
 | `alias` | More domains for the same site, one per line under `alias:` |
 | `path` | The project folder, an absolute path. `lar shell` opens here |
 | `public_path` | What Apache or nginx serve. Absolute, or relative to `path`, like `public`. Skip it and the whole `path` is served |
-| `php` | `"5.6"` through `"8.6"`. Skip it and the site is static HTML |
-| `server` | `apache` or `nginx`. Skip it and you get Apache |
-| `node` | Node for that shell, like `"20"` or `"14.15.0"`. The machine has 14.15.0, 19.1.0, 20.0.0, and 22.21.1 |
+| `php` | `"5.6"` through `"8.6"`. Skip it and the site is static HTML. Not used with `server: rust` |
+| `server` | `apache`, `nginx`, or `rust`. Skip it and you get Apache |
+| `process` | Only with `server: rust`. `server` (default) runs the HTTP app. `dev` runs `laravel dev` (server, queue, Vite) |
+| `node` | Node for that shell, like `"20"` or `"14.15.0"`. The machine has 14.15.0, 19.1.0, 20.0.0, and 22.21.1. Also used when a Rust site starts with `process: dev` |
 | `https` | `true` makes a self-signed cert for the domain and its aliases, and serves it on 443 |
-| `xdebug` | `false` off, `true` debug on port 9003, `coverage` for Codeception, `debug,coverage` for both |
+| `xdebug` | `false` off, `true` debug on port 9003, `coverage` for Codeception, `debug,coverage` for both. Not used with `server: rust` |
 | `enabled` | `false` leaves the site out |
-| any other ini key | Applied only to that site, if that key exists in the ini of its PHP. Example: `memory_limit: 1536M` |
+| any other ini key | Applied only to that site, if that key exists in the ini of its PHP. Example: `memory_limit: 1536M`. Not used with `server: rust` |
 
 ## Roadmap
 

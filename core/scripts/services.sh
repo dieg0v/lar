@@ -143,16 +143,33 @@ lar_runtime_php_hosts() {
   printf '      - "%s:host-gateway"\n' "$host_name"
 }
 
+lar_runtime_php_vite_ports() {
+  vite_ports=$(printf '%s' "${LAR_RUST_VITE_PORTS-}" | sed 's/^ *//; s/ *$//')
+  if [ -z "$vite_ports" ]; then
+    return 0
+  fi
+  printf '%s\n' "    ports:"
+  for vite_port in $vite_ports; do
+    case "$vite_port" in
+      ''|*[!0-9]*)
+        lar_fail "Invalid Vite port: $vite_port"
+        ;;
+    esac
+    printf '      - "127.0.0.1:%s:%s"\n' "$vite_port" "$vite_port"
+  done
+}
+
 lar_write_runtime() {
   password=$1
   mounts=$LAR_ROOT/data/.site-mounts
   dest=$LAR_ROOT/data/.runtime.yml
   has_mounts=0
   site_hosts=$(printf '%s' "${LAR_SITE_DOMAINS-}" | sed 's/^ *//; s/ *$//')
+  vite_ports=$(printf '%s' "${LAR_RUST_VITE_PORTS-}" | sed 's/^ *//; s/ *$//')
   if [ -s "$mounts" ]; then
     has_mounts=1
   fi
-  if [ -z "$password" ] && [ "$has_mounts" -eq 0 ] && [ -z "$site_hosts" ]; then
+  if [ -z "$password" ] && [ "$has_mounts" -eq 0 ] && [ -z "$site_hosts" ] && [ -z "$vite_ports" ]; then
     rm -f "$dest"
     LAR_COMPOSE_OVERRIDE=''
     return 0
@@ -172,23 +189,29 @@ lar_write_runtime() {
           target_escaped=$(printf '%s' "$target" | sed 's/\\/\\\\/g; s/"/\\"/g')
           printf '      - "%s:%s"\n' "$host_escaped" "$target_escaped"
         done
-        if [ "$service" = "php" ] && [ -n "$site_hosts" ]; then
-          printf '%s\n' "    extra_hosts:"
-          lar_runtime_php_hosts host.docker.internal
-          for site_host in $site_hosts; do
-            lar_runtime_php_hosts "$site_host"
-          done
+        if [ "$service" = "php" ]; then
+          if [ -n "$site_hosts" ]; then
+            printf '%s\n' "    extra_hosts:"
+            lar_runtime_php_hosts host.docker.internal
+            for site_host in $site_hosts; do
+              lar_runtime_php_hosts "$site_host"
+            done
+          fi
+          lar_runtime_php_vite_ports
           php_written=1
         fi
       done
     fi
-    if [ "$php_written" -eq 0 ] && [ -n "$site_hosts" ]; then
+    if [ "$php_written" -eq 0 ] && { [ -n "$site_hosts" ] || [ -n "$vite_ports" ]; }; then
       printf '%s\n' "  php:"
-      printf '%s\n' "    extra_hosts:"
-      lar_runtime_php_hosts host.docker.internal
-      for site_host in $site_hosts; do
-        lar_runtime_php_hosts "$site_host"
-      done
+      if [ -n "$site_hosts" ]; then
+        printf '%s\n' "    extra_hosts:"
+        lar_runtime_php_hosts host.docker.internal
+        for site_host in $site_hosts; do
+          lar_runtime_php_hosts "$site_host"
+        done
+      fi
+      lar_runtime_php_vite_ports
     fi
     if [ -n "$password" ]; then
       printf '%s\n' "  redis:"
@@ -318,6 +341,11 @@ lar_reload_php() {
     return 0
   fi
   lar_compose exec -T php lar-php-reload >/dev/null
+  lar_compose exec -T php sh -c '
+    if [ -f /run/lar-rust/runner.pid ]; then
+      kill -HUP "$(cat /run/lar-rust/runner.pid)" 2>/dev/null || true
+    fi
+  ' >/dev/null 2>&1 || true
 }
 
 lar_reload_apache() {

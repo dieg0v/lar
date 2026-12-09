@@ -120,9 +120,10 @@ COPY zsh/zshrc /home/web/.zshrc
 COPY versions /usr/local/lar/versions
 COPY entrypoint.sh /usr/local/bin/lar-php
 COPY reload.sh /usr/local/bin/lar-php-reload
+COPY rust-runner.sh /usr/local/bin/lar-rust-runner
 
 RUN chown web:web /home/web/.zshrc /home/web/.oh-my-zsh/custom/themes/lar.zsh-theme /home/web/.oh-my-zsh/custom/plugins/artisan/artisan.plugin.zsh \
-    && chmod 755 /usr/local/bin/lar-php /usr/local/bin/lar-php-reload
+    && chmod 755 /usr/local/bin/lar-php /usr/local/bin/lar-php-reload /usr/local/bin/lar-rust-runner
 
 # Composer stays in the image. The phar calls "php" from PATH, the one in this terminal.
 RUN set -eu \

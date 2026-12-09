@@ -191,8 +191,12 @@ services:
     entrypoint: ["/bin/sh", "-c", "python3 /usr/local/lar/mysql-localhost.py & exec /usr/local/bin/lar-php"]
     volumes:
       - ../data/logs/php:/var/log/php
+      - ../data/logs/rust:/var/log/lar-rust
       - ../data/config/php:/usr/local/lar/php-config:ro
+      - ../data/config/rust:/usr/local/lar/rust-config:ro
       - ./php/mysql-localhost.py:/usr/local/lar/mysql-localhost.py:ro
+      - ./php/entrypoint.sh:/usr/local/bin/lar-php:ro
+      - ./php/rust-runner.sh:/usr/local/bin/lar-rust-runner:ro
     networks:
       - lar
 
