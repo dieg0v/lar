@@ -153,6 +153,24 @@ RUN set -eu \
     && test "$(command -v ping)" = /usr/bin/ping \
     && qrencode --version 2>&1 | awk 'BEGIN { ok = 0 } /version/ { n = split($3, v, "."); major = v[1] + 0; minor = v[2] + 0; patch = v[3] + 0; if (major > 4 || (major == 4 && (minor > 1 || (minor == 1 && patch >= 1)))) ok = 1 } END { exit ok ? 0 : 1 }'
 
+# Tesseract, PyMuPDF and Docling stay in the image in a dedicated venv.
+RUN set -eu \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng tesseract-ocr-glg \
+        python3-venv python3-pip \
+        libgl1 libglib2.0-0 \
+    && python3 -m venv /opt/lar-py \
+    && /opt/lar-py/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/lar-py/bin/pip install --no-cache-dir \
+        --extra-index-url https://download.pytorch.org/whl/cpu \
+        pymupdf docling \
+    && ln -sfn /opt/lar-py/bin/docling /usr/local/bin/docling \
+    && ln -sfn /opt/lar-py/bin/python /usr/local/bin/lar-python \
+    && tesseract --version \
+    && /opt/lar-py/bin/python -c "import fitz, docling; print(fitz.__doc__, docling.__name__)" \
+    && rm -rf /var/lib/apt/lists/*
+
 # upgrade.stamp changes when lar update accepts patches. This layer is rebuilt and the rest stays cached.
 COPY upgrade.list /tmp/lar-upgrade.list
 COPY upgrade.stamp /tmp/lar-upgrade.stamp
