@@ -36,6 +36,7 @@ lar_init_dirs() {
     elasticsearch \
     minio \
     redis \
+    qdrant \
     mailpit \
     certs \
     logs/apache \
@@ -161,7 +162,7 @@ lar_copy_if_empty() {
 
 lar_ensure_service_configs() {
   root=$1
-  for dir in mysql8 mariadb1011 mariadb118 elasticsearch minio \
+  for dir in mysql8 mariadb1011 mariadb118 elasticsearch minio qdrant \
     config/mysql8 config/mariadb1011 config/mariadb118 \
     config/rust logs/rust
   do

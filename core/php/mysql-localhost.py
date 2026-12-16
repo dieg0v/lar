@@ -32,6 +32,7 @@ FORWARDS = (
     (port("LAR_PORT_REDIS", 6379), "redis", 6379),
     (port("LAR_PORT_MEMCACHED", 11211), "memcached", 11211),
     (port("LAR_PORT_MINIO", 9000), "minio", 9000),
+    (port("LAR_PORT_QDRANT", 6333), "qdrant", 6333),
 )
 
 

@@ -33,6 +33,8 @@ lar_config_defaults() {
   LAR_PORT_MINIO_CONSOLE=9001
   LAR_PORT_REDIS=6379
   LAR_PORT_MEMCACHED=11211
+  LAR_PORT_QDRANT=6333
+  LAR_PORT_QDRANT_GRPC=6334
   LAR_PORT_MAILPIT_SMTP=1025
   LAR_PORT_MAILPIT_WEB=8025
 
@@ -48,6 +50,7 @@ lar_config_defaults() {
   LAR_SERVICE_MINIO=true
   LAR_SERVICE_REDIS=true
   LAR_SERVICE_MEMCACHED=true
+  LAR_SERVICE_QDRANT=true
   LAR_SERVICE_MAILPIT=true
 
   LAR_BIND_HTTP=''
@@ -60,6 +63,7 @@ lar_config_defaults() {
   LAR_BIND_MINIO=''
   LAR_BIND_REDIS=''
   LAR_BIND_MEMCACHED=''
+  LAR_BIND_QDRANT=''
   LAR_BIND_MAILPIT=''
 
   LAR_CONFIG_SEEN='|'
@@ -174,6 +178,8 @@ lar_config_assign() {
         minio_console) LAR_PORT_MINIO_CONSOLE=$LAR_PARSED_VALUE ;;
         redis) LAR_PORT_REDIS=$LAR_PARSED_VALUE ;;
         memcached) LAR_PORT_MEMCACHED=$LAR_PARSED_VALUE ;;
+        qdrant) LAR_PORT_QDRANT=$LAR_PARSED_VALUE ;;
+        qdrant_grpc) LAR_PORT_QDRANT_GRPC=$LAR_PARSED_VALUE ;;
         mailpit_smtp) LAR_PORT_MAILPIT_SMTP=$LAR_PARSED_VALUE ;;
         mailpit_web) LAR_PORT_MAILPIT_WEB=$LAR_PARSED_VALUE ;;
         *)
@@ -196,6 +202,7 @@ lar_config_assign() {
         minio) LAR_SERVICE_MINIO=$LAR_PARSED_VALUE ;;
         redis) LAR_SERVICE_REDIS=$LAR_PARSED_VALUE ;;
         memcached) LAR_SERVICE_MEMCACHED=$LAR_PARSED_VALUE ;;
+        qdrant) LAR_SERVICE_QDRANT=$LAR_PARSED_VALUE ;;
         mailpit) LAR_SERVICE_MAILPIT=$LAR_PARSED_VALUE ;;
         *)
           lar_config_fail "$file" "$line" "unknown service: $key"
@@ -215,6 +222,7 @@ lar_config_assign() {
         minio) LAR_BIND_MINIO=$LAR_PARSED_VALUE ;;
         redis) LAR_BIND_REDIS=$LAR_PARSED_VALUE ;;
         memcached) LAR_BIND_MEMCACHED=$LAR_PARSED_VALUE ;;
+        qdrant) LAR_BIND_QDRANT=$LAR_PARSED_VALUE ;;
         mailpit) LAR_BIND_MAILPIT=$LAR_PARSED_VALUE ;;
         *)
           lar_config_fail "$file" "$line" "unknown bind: $key"
@@ -238,6 +246,7 @@ lar_config_apply_binds() {
   [ -n "$LAR_BIND_MINIO" ] || LAR_BIND_MINIO=$LAR_DEFAULT_BIND
   [ -n "$LAR_BIND_REDIS" ] || LAR_BIND_REDIS=$LAR_DEFAULT_BIND
   [ -n "$LAR_BIND_MEMCACHED" ] || LAR_BIND_MEMCACHED=$LAR_DEFAULT_BIND
+  [ -n "$LAR_BIND_QDRANT" ] || LAR_BIND_QDRANT=$LAR_DEFAULT_BIND
   [ -n "$LAR_BIND_MAILPIT" ] || LAR_BIND_MAILPIT=$LAR_DEFAULT_BIND
 }
 
@@ -263,6 +272,8 @@ lar_config_validate() {
     "$LAR_PORT_MINIO_CONSOLE" \
     "$LAR_PORT_REDIS" \
     "$LAR_PORT_MEMCACHED" \
+    "$LAR_PORT_QDRANT" \
+    "$LAR_PORT_QDRANT_GRPC" \
     "$LAR_PORT_MAILPIT_SMTP" \
     "$LAR_PORT_MAILPIT_WEB"
   do

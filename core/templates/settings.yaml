@@ -27,6 +27,8 @@ ports:
   minio_console: 9001
   redis: 6379
   memcached: 11211
+  qdrant: 6333
+  qdrant_grpc: 6334
   mailpit_smtp: 1025
   mailpit_web: 8025
 
@@ -43,6 +45,7 @@ services:
   minio: true
   redis: true
   memcached: true
+  qdrant: true
   mailpit: true
 
 binds:
@@ -56,4 +59,5 @@ binds:
   minio: local
   redis: local
   memcached: local
+  qdrant: local
   mailpit: local

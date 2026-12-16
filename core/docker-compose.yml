@@ -157,6 +157,19 @@ services:
     networks:
       - lar
 
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    container_name: lar-qdrant
+    environment:
+      TZ: ${LAR_TIMEZONE}
+    ports:
+      - "${LAR_BIND_QDRANT_IP}:${LAR_PORT_QDRANT}:6333"
+      - "${LAR_BIND_QDRANT_IP}:${LAR_PORT_QDRANT_GRPC}:6334"
+    volumes:
+      - ../data/qdrant:/qdrant/storage
+    networks:
+      - lar
+
   mailpit:
     image: axllent/mailpit
     container_name: lar-mailpit
@@ -186,6 +199,7 @@ services:
       LAR_PORT_REDIS: ${LAR_PORT_REDIS:-6379}
       LAR_PORT_MEMCACHED: ${LAR_PORT_MEMCACHED:-11211}
       LAR_PORT_MINIO: ${LAR_PORT_MINIO:-9000}
+      LAR_PORT_QDRANT: ${LAR_PORT_QDRANT:-6333}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     entrypoint: ["/bin/sh", "-c", "python3 /usr/local/lar/mysql-localhost.py & exec /usr/local/bin/lar-php"]

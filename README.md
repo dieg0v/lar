@@ -24,13 +24,13 @@ flowchart LR
   proxy --> rustApp["Rust app in php container"]
   apache --> phpFpm["PHP-FPM for that version"]
   nginx --> phpFpm
-  phpFpm --> services["MySQL · MariaDB · Redis · Elasticsearch · MinIO · Mailpit"]
+  phpFpm --> services["MySQL · MariaDB · Redis · Elasticsearch · MinIO · Qdrant · Mailpit"]
   rustApp --> services
 ```
 
 One front nginx looks at the domain and sends the request on. PHP sites go to Apache or to that site's nginx, then to the FPM of the version they asked for. Rust sites skip that middle server: the proxy talks to the app process inside the PHP container. Static HTML sites have no PHP pool.
 
-All of PHP, from 5.6 to 8.6, lives in one machine, with Rust and the Laravel CLI for Rust apps. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb118`), Elasticsearch, MinIO, Redis, Memcached, and Mailpit. Your config and data stay in `data/` when you stop or update.
+All of PHP, from 5.6 to 8.6, lives in one machine, with Rust and the Laravel CLI for Rust apps. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb118`), Elasticsearch, MinIO, Redis, Memcached, Qdrant, and Mailpit. Your config and data stay in `data/` when you stop or update.
 
 The PHP machine also has a few extra binaries I usually use. The set is opinionated: the ones I want in `lar shell`, so I do not install them on the Mac.
 
@@ -52,7 +52,7 @@ The PHP machine also has a few extra binaries I usually use. The set is opiniona
 | `lar update` | Looks for PHP, Chrome, and tool patches, and asks before applying them |
 | `lar help` | Shows the help |
 
-`up`, `down`, `restart`, and `logs` take one service: `proxy`, `apache`, `nginx`, `php`, `mysql57`, `mysql8`, `mariadb1011`, `mariadb118`, `elasticsearch`, `minio`, `redis`, `memcached`, `mailpit`. `mariadb1011` is MariaDB 10.11. `mariadb118` is MariaDB 11.8.
+`up`, `down`, `restart`, and `logs` take one service: `proxy`, `apache`, `nginx`, `php`, `mysql57`, `mysql8`, `mariadb1011`, `mariadb118`, `elasticsearch`, `minio`, `redis`, `memcached`, `qdrant`, `mailpit`. `mariadb1011` is MariaDB 10.11. `mariadb118` is MariaDB 11.8. Qdrant listens on `6333` (HTTP) and `6334` (gRPC).
 
 ## A new site
 
