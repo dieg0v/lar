@@ -94,6 +94,7 @@ sites:
 | `https` | `true` makes a self-signed cert for the domain and its aliases, and serves it on 443 |
 | `xdebug` | `false` off, `true` debug on port 9003, `coverage` for Codeception, `debug,coverage` for both. Not used with `server: rust` |
 | `enabled` | `false` leaves the site out |
+| `post_max_size` / `upload_max_filesize` | Sets the upload limit for that site on the proxy (and Apache or nginx). Default `64M`. Works with PHP and Rust. Example: `post_max_size: 2048M` |
 | any other ini key | Applied only to that site, if that key exists in the ini of its PHP. Example: `memory_limit: 1536M`. Not used with `server: rust` |
 
 ## Roadmap

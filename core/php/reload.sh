@@ -80,6 +80,12 @@ while read -r version listen; do
     slug=$(basename "$slug_dir")
     case "$modes_seen" in
       *" $slug "*)
+        # At container start the entrypoint runs this before the main
+        # masters exist. It only links the pools then; extra masters start
+        # on the second run, once the main masters listen.
+        if [ "${LAR_RELOAD_PRE:-0}" = 1 ]; then
+          continue
+        fi
         mode=$(sed -n '1p' "$slug_dir/mode")
         fpm_conf=$slug_dir/php-fpm.conf
         pidfile=$slug_dir/php-fpm.pid
@@ -92,7 +98,25 @@ EOF
         if lar_fpm_pid_alive "$pidfile"; then
           lar_fpm_signal_conf "$fpm_conf" "$pidfile"
         else
-          sleep 1
+          # The main FPM of this version reads every pool in pool.d before
+          # dropping the ones that belong to an extra mode. Wait until it is
+          # listening, otherwise both masters try to bind the same port.
+          ready=0
+          tries=0
+          listen_hex=$(printf '%04X' "$listen")
+          while [ "$tries" -lt 50 ]; do
+            # State 0A is LISTEN. ss is not in the image, so read /proc.
+            if grep -Eq ":${listen_hex} [0-9A-F:]+ 0A" /proc/net/tcp /proc/net/tcp6 2>/dev/null; then
+              ready=1
+              break
+            fi
+            tries=$((tries + 1))
+            sleep 0.2
+          done
+          if [ "$ready" -eq 0 ]; then
+            printf '%s\n' "lar-php-reload: php$version-fpm did not start listening on $listen" >&2
+            exit 1
+          fi
           XDEBUG_MODE=$mode php-fpm"$version" --daemonize --fpm-config "$fpm_conf" --pid "$pidfile"
         fi
         ;;

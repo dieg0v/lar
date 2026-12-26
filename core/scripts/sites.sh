@@ -740,8 +740,20 @@ lar_sites_flush() {
     if [ -n "$site_php" ]; then
       lar_fail "$file: site $site uses server rust and cannot set php."
     fi
-    if [ -f "$LAR_SITE_OVERRIDES" ] && awk -F '	' -v site_name="$site" '$1 == site_name { found = 1 } END { exit found ? 0 : 1 }' "$LAR_SITE_OVERRIDES"; then
-      lar_fail "$file: site $site uses server rust and cannot set xdebug or PHP ini keys."
+    if [ -f "$LAR_SITE_OVERRIDES" ]; then
+      while IFS='	' read -r override_site override_key override_value; do
+        if [ "$override_site" != "$site" ]; then
+          continue
+        fi
+        case "$override_key" in
+          post_max_size|upload_max_filesize)
+            # Used by the proxy (and nginx backend) as client_max_body_size.
+            ;;
+          xdebug|*)
+            lar_fail "$file: site $site uses server rust and cannot set $override_key. Allowed body keys: post_max_size, upload_max_filesize."
+            ;;
+        esac
+      done < "$LAR_SITE_OVERRIDES"
     fi
     if [ -z "$site_process" ]; then
       site_process=server

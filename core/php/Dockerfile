@@ -118,12 +118,7 @@ COPY zsh/lar.zsh-theme /home/web/.oh-my-zsh/custom/themes/lar.zsh-theme
 COPY zsh/artisan.plugin.zsh /home/web/.oh-my-zsh/custom/plugins/artisan/artisan.plugin.zsh
 COPY zsh/zshrc /home/web/.zshrc
 COPY versions /usr/local/lar/versions
-COPY entrypoint.sh /usr/local/bin/lar-php
-COPY reload.sh /usr/local/bin/lar-php-reload
-COPY rust-runner.sh /usr/local/bin/lar-rust-runner
-
-RUN chown web:web /home/web/.zshrc /home/web/.oh-my-zsh/custom/themes/lar.zsh-theme /home/web/.oh-my-zsh/custom/plugins/artisan/artisan.plugin.zsh \
-    && chmod 755 /usr/local/bin/lar-php /usr/local/bin/lar-php-reload /usr/local/bin/lar-rust-runner
+RUN chown web:web /home/web/.zshrc /home/web/.oh-my-zsh/custom/themes/lar.zsh-theme /home/web/.oh-my-zsh/custom/plugins/artisan/artisan.plugin.zsh
 
 # Composer stays in the image. The phar calls "php" from PATH, the one in this terminal.
 RUN set -eu \
@@ -153,22 +148,26 @@ RUN set -eu \
     && test "$(command -v ping)" = /usr/bin/ping \
     && qrencode --version 2>&1 | awk 'BEGIN { ok = 0 } /version/ { n = split($3, v, "."); major = v[1] + 0; minor = v[2] + 0; patch = v[3] + 0; if (major > 4 || (major == 4 && (minor > 1 || (minor == 1 && patch >= 1)))) ok = 1 } END { exit ok ? 0 : 1 }'
 
-# Tesseract, PyMuPDF and Docling stay in the image in a dedicated venv.
+# Tesseract, PyMuPDF, Docling and OCRmyPDF stay in the image in a dedicated venv.
 RUN set -eu \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
         tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng tesseract-ocr-glg \
+        poppler-utils ghostscript pngquant unpaper \
         python3-venv python3-pip \
         libgl1 libglib2.0-0 \
     && python3 -m venv /opt/lar-py \
     && /opt/lar-py/bin/pip install --no-cache-dir --upgrade pip \
     && /opt/lar-py/bin/pip install --no-cache-dir \
         --extra-index-url https://download.pytorch.org/whl/cpu \
-        pymupdf docling \
+        pymupdf docling pytesseract ocrmypdf \
     && ln -sfn /opt/lar-py/bin/docling /usr/local/bin/docling \
+    && ln -sfn /opt/lar-py/bin/ocrmypdf /usr/local/bin/ocrmypdf \
     && ln -sfn /opt/lar-py/bin/python /usr/local/bin/lar-python \
     && tesseract --version \
-    && /opt/lar-py/bin/python -c "import fitz, docling; print(fitz.__doc__, docling.__name__)" \
+    && pdftotext -v \
+    && ocrmypdf --version \
+    && /opt/lar-py/bin/python -c "import fitz, docling, pytesseract; print(fitz.__doc__, docling.__name__, pytesseract.__version__)" \
     && rm -rf /var/lib/apt/lists/*
 
 # upgrade.stamp changes when lar update accepts patches. This layer is rebuilt and the rest stays cached.
@@ -181,6 +180,12 @@ RUN set -eu \
          && apt-get install -y --no-install-recommends --only-upgrade $pkgs \
          && rm -rf /var/lib/apt/lists/*; \
        fi
+
+# Runtime scripts go last so editing them does not rebuild the layers above.
+COPY entrypoint.sh /usr/local/bin/lar-php
+COPY reload.sh /usr/local/bin/lar-php-reload
+COPY rust-runner.sh /usr/local/bin/lar-rust-runner
+RUN chmod 755 /usr/local/bin/lar-php /usr/local/bin/lar-php-reload /usr/local/bin/lar-rust-runner
 
 WORKDIR /home/web
 ENTRYPOINT ["lar-php"]
