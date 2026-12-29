@@ -32,7 +32,7 @@ One front nginx looks at the domain and sends the request on. PHP sites go to Ap
 
 All of PHP, from 5.6 to 8.6, lives in one machine, with Rust and the Laravel CLI for Rust apps. Around it: MySQL 5.7, MySQL 8, MariaDB 10.11 (`mariadb1011`), MariaDB 11.8 (`mariadb118`), Elasticsearch, MinIO, Redis, Memcached, Qdrant, and Mailpit. Your config and data stay in `data/` when you stop or update.
 
-The PHP machine also has a few extra binaries I usually use. The set is opinionated: the ones I want in `lar shell`, so I do not install them on the Mac.
+The PHP machine also has a few extra binaries I usually use. The set is opinionated: the ones I want in `lar shell`, so I do not install them on the Mac. That includes LibreOffice, `unoconv`, and `qpdf`.
 
 ## Commands
 

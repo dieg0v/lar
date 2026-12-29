@@ -148,6 +148,14 @@ RUN set -eu \
     && test "$(command -v ping)" = /usr/bin/ping \
     && qrencode --version 2>&1 | awk 'BEGIN { ok = 0 } /version/ { n = split($3, v, "."); major = v[1] + 0; minor = v[2] + 0; patch = v[3] + 0; if (major > 4 || (major == 4 && (minor > 1 || (minor == 1 && patch >= 1)))) ok = 1 } END { exit ok ? 0 : 1 }'
 
+# qpdf stays in the image. AlvarezReal joins PDF pages with `qpdf` from PATH.
+RUN set -eu \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends qpdf \
+    && rm -rf /var/lib/apt/lists/* \
+    && command -v qpdf \
+    && qpdf --version
+
 # Tesseract, PyMuPDF, Docling and OCRmyPDF stay in the image in a dedicated venv.
 RUN set -eu \
     && apt-get update \
